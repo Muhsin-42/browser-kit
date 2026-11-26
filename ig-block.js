@@ -175,13 +175,21 @@
     }
     if (!on) return;
     for (const dialog of dialogs) {
+      const pick = new Map(); // username -> the button to put Block before
       for (const b of dialog.querySelectorAll('button, [role="button"]')) {
         if (b.closest('bk-ig-block') || !ROW_BUTTON.test(b.textContent.trim())) continue;
         // Skip buttons in a post dialog nested inside this one.
         if (b.closest('[role="dialog"]') !== dialog || !visible(b)) continue;
-        if (b.previousElementSibling?.tagName === 'BK-IG-BLOCK') continue;
         const user = rowUser(b);
-        if (!user) continue;
+        if (user) pick.set(user, b); // the last (rightmost) one wins
+      }
+      // One Block per person, before the row's rightmost button. In your own
+      // Followers list a row has both a small "Follow" by the name and
+      // "Remove", so it goes before "Remove".
+      for (const [user, b] of pick) {
+        const mine = [...dialog.querySelectorAll('bk-ig-block')].filter((h) => h.dataset.user === user);
+        if (mine.length === 1 && b.previousElementSibling === mine[0]) continue;
+        for (const h of mine) h.remove();
         b.insertAdjacentElement('beforebegin', makeButton(user));
       }
     }
