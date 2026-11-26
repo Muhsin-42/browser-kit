@@ -155,15 +155,30 @@
     return null;
   }
 
+  // A people list, not a post opened in a dialog: posts have a video or photo
+  // article, a comment box and hidden Follow buttons, which would otherwise
+  // get Block buttons floating over the post.
+  const POST_PARTS = 'article, video, textarea';
+  const isPeopleList = (dialog) => !dialog.querySelector(POST_PARTS);
+
+  // Only buttons the person can actually see (Instagram keeps some hidden).
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+  };
+
   function scan() {
-    const dialogs = document.querySelectorAll('[role="dialog"]');
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter(isPeopleList);
     for (const old of document.querySelectorAll('bk-ig-block')) {
-      if (!on || !old.closest('[role="dialog"]')) old.remove();
+      const dialog = old.closest('[role="dialog"]');
+      if (!on || !dialog || !isPeopleList(dialog)) old.remove();
     }
     if (!on) return;
     for (const dialog of dialogs) {
       for (const b of dialog.querySelectorAll('button, [role="button"]')) {
         if (b.closest('bk-ig-block') || !ROW_BUTTON.test(b.textContent.trim())) continue;
+        // Skip buttons in a post dialog nested inside this one.
+        if (b.closest('[role="dialog"]') !== dialog || !visible(b)) continue;
         if (b.previousElementSibling?.tagName === 'BK-IG-BLOCK') continue;
         const user = rowUser(b);
         if (!user) continue;
