@@ -53,12 +53,13 @@ No accounts, no tracking, no build step. Everything runs locally and your settin
 - After 10 minutes the site is blocked again, and tabs still on it go back to the blocked page.
 - A site can only be removed from the list while it is unlocked.
 
-### 📥 Reels (Instagram saved posts)
+### 📥 Insta (Instagram saved posts and a calmer Instagram)
 - **One click downloads every video in your saved posts** (reels, video posts and carousel videos) to `Downloads/Instagram Saved/`, named `username_postcode.mp4`, in the best quality available.
 - Optionally saves photos too.
 - **Collections:** open a collection (say *foods*) and press the button there to download just that collection into `Downloads/Instagram Saved/foods/`.
 - Remembers what it already downloaded, so the next run only fetches new saves. If it stops (tab closed, Stop pressed) just start it again.
-- **A download button on every Instagram video** (top-right corner, in the feed, reels and post pages) saves that one video to `Downloads/Instagram/`. It can be switched off in the Reels tab.
+- **A download button on every Instagram video** (top-right corner, in the feed, reels and post pages) saves that one video to `Downloads/Instagram/`. It can be switched off in the Insta tab.
+- **Hide on Instagram:** four switches at the top of the Insta tab hide the home feed, the Reels link in the side bar, the stories bar and the Explore grid. Reels still open from your saved posts, DMs and shared links.
 - Uses your instagram.com login and Instagram's own web API, the same requests the saved page makes. It saves one file at a time with a few seconds between each and backs off when Instagram asks it to slow down, so a large collection takes a while. Keep the Instagram tab open while it runs.
 - This relies on Instagram's unofficial API, which can change without notice, and automated downloading is against Instagram's terms. Use it for your own personal archive, at your own risk.
 
@@ -98,7 +99,12 @@ Requires Firefox 140 or newer. Firefox has no picture-in-picture API for extensi
 | `blocker.js` | Shared site blocker settings and unlock phrase |
 | `blocked.html`, `blocked.js` | Page shown for blocked sites, with the unlock phrase |
 | `reels.js` | Saved Instagram reels downloader (injected into an instagram.com tab) |
+| `ig-video.js` | Decides which Instagram videos get the download button, seek bar and speed badge (not grid previews or covered videos) |
 | `ig-button.js` | Download button on each Instagram video |
+| `ig-feed.js` | Hides Instagram's home feed, Reels link and stories bar (Insta tab switches) |
+| `ig-search.js` | Enter (or the chip under the search box) shows posts and reels for a search, like the phone app |
+| `ig-block.js` | One-click Block button in Instagram's Followers / Following / Likes lists |
+| `ig-block-capture.js` | Keeps the account ids from the people lists Instagram's page loads, for the Block button |
 | `ig-capture.js` | Keeps the post data Instagram's page loads, so the download button works logged out |
 
 ## Permissions

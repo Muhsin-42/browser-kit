@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browser Kit",
-  "version": "2.3.1",
+  "version": "2.5.1",
   "description": "Handy browser tools: a cleaner YouTube, video speed and volume control, color picker, font inspector, CORS switch, site blocker and a saved Instagram reels downloader.",
   "minimum_chrome_version": "121",
   "icons": {
@@ -137,7 +137,8 @@
       ],
       "js": [
         "ig-capture.js",
-        "ig-links-capture.js"
+        "ig-links-capture.js",
+        "ig-block-capture.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
@@ -147,9 +148,21 @@
         "https://www.instagram.com/*"
       ],
       "js": [
+        "ig-feed.js",
+        "ig-search.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "ig-video.js",
         "ig-button.js",
         "ig-seek.js",
-        "ig-links.js"
+        "ig-links.js",
+        "ig-block.js"
       ],
       "run_at": "document_idle"
     }
