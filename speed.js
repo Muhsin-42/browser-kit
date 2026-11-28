@@ -181,11 +181,18 @@
   // Show the overlay on visible videos, at the video's top-left corner. Audio
   // players are too short for it (it would cover their play button), so audio
   // gets the keyboard shortcuts only.
+  // On instagram.com: no badge on grid previews, and none at all while the
+  // seek bar (ig-seek.js) is on, since its speed buttons show the speed.
+  const onInstagram = /(^|\.)instagram\.com$/.test(location.hostname);
+  const igSkip = (el) => onInstagram
+    && (globalThis.bkIgSeekOn || !!globalThis.bkIgVideo?.isPreview(el));
+  if (onInstagram) document.addEventListener('bk-ig-seek-changed', () => { for (const el of media.keys()) place(el); });
+
   function place(el) {
     const st = media.get(el);
     if (!st) return;
     const want = active() && settings['speed-overlay'] && el instanceof HTMLVideoElement &&
-      el.offsetWidth > 60 && el.offsetHeight > 40;
+      el.offsetWidth > 60 && el.offsetHeight > 40 && !igSkip(el);
     if (!want) {
       if (st.host) st.host.style.display = 'none';
       return;

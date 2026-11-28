@@ -192,14 +192,8 @@
     return layer;
   }
 
-  function visible(video, r) {
-    if (r.width < 120 || r.height < 120 || r.bottom < 40 || r.top > innerHeight - 40 ||
-      r.right < 40 || r.left > innerWidth) return false;
-    const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
-    const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
-    const dialog = document.elementFromPoint(x, y)?.closest('[role="dialog"]');
-    return !dialog || dialog.contains(video);
-  }
+  // Shared with the seek bar and speed badge: see ig-video.js.
+  const visible = (video, r) => globalThis.bkIgVideo.showControls(video, r);
 
   function place(video) {
     let bar = bars.get(video);
@@ -277,6 +271,9 @@
 
   function applySettings(s) {
     on = !!(s.enabled && s['ig-seek']);
+    // The seek bar has its own speed buttons, so speed.js leaves out its badge.
+    globalThis.bkIgSeekOn = on;
+    document.dispatchEvent(new Event('bk-ig-seek-changed'));
     scan();
   }
   const KEYS = { enabled: true, 'ig-seek': true };

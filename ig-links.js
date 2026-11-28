@@ -1,9 +1,10 @@
 // Browser Kit: shows the links Instagram's web DMs hide. Auto-replies you get
 // after commenting on a post ("Here's your access 👇") put their link in a
 // button that only the app draws. ig-links-capture.js finds those links in
-// the message data; this shows them:
-//   - under the message they came with, when it can find that message, and
-//   - in a "Links" list (bottom right, in your DMs) with every one it found.
+// the message data; this shows them under the message they came with.
+// Only links that came as a button (they have a title) are shown: links in
+// shared posts' captions and the like are left alone, and there's no
+// floating list, so nothing appears away from its message.
 
 (() => {
   if (window !== top) return;
@@ -91,7 +92,7 @@
     if (col) {
       const byMessage = new Map();
       for (const e of entries) {
-        if (!e.text || shownOnPage(e.url)) continue;
+        if (!e.text || !e.label || shownOnPage(e.url)) continue;
         if (!byMessage.has(e.text)) byMessage.set(e.text, []);
         byMessage.get(e.text).push(e);
       }
@@ -122,72 +123,7 @@
     }
   }
 
-  // --- The "Links" list ---
-
-  const PANEL_CSS = `
-    :host { all: initial; position: fixed; right: 20px; bottom: 96px; z-index: 2147483646; }
-    .btn {
-      display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 8px 14px;
-      border: 0; border-radius: 999px; background: #0095f6; color: #fff; cursor: pointer;
-      font: 600 13px/1 system-ui, -apple-system, Roboto, Arial, sans-serif;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    }
-    .list {
-      position: absolute; right: 0; bottom: 44px; width: 340px; max-height: 60vh; overflow: auto;
-      padding: 12px; border-radius: 14px; background: #262626; color: #f5f5f5;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-      font: 13px/1.35 system-ui, -apple-system, Roboto, Arial, sans-serif;
-    }
-    .list[hidden] { display: none; }
-    h3 { margin: 0 0 6px; font-size: 13px; color: #a8a8a8; font-weight: 600; }
-    .item { padding: 8px 0; border-top: 1px solid #363636; }
-    .item:first-of-type { border-top: 0; }
-    .msg { color: #a8a8a8; font-size: 12px; margin-bottom: 4px; }
-    ${CHIP_CSS.replace(':host { all: initial; display: block; margin-top: 8px; }', '')}
-  `;
-
-  let panel = null;
-  function getPanel() {
-    if (panel?.isConnected) return panel;
-    panel = document.createElement('bk-ig-links-panel');
-    const root = panel.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${PANEL_CSS}</style>
-      <div class="list" hidden><h3>Links in your DMs</h3><div class="items"></div></div>
-      <button class="btn" type="button" title="Links Instagram's web DMs don't show"></button>`;
-    root.querySelector('.btn').addEventListener('click', () => {
-      const list = root.querySelector('.list');
-      list.hidden = !list.hidden;
-    });
-    document.documentElement.appendChild(panel);
-    return panel;
-  }
-
-  function renderPanel() {
-    const visible = on && inDMs() && entries.length > 0;
-    if (!visible) {
-      if (panel) panel.style.display = 'none';
-      return;
-    }
-    const root = getPanel().shadowRoot;
-    panel.style.display = '';
-    root.querySelector('.btn').textContent = `🔗 Links (${entries.length})`;
-    const items = root.querySelector('.items');
-    items.replaceChildren(...[...entries].reverse().map((e) => {
-      const item = document.createElement('div');
-      item.className = 'item';
-      if (e.text) {
-        const msg = document.createElement('div');
-        msg.className = 'msg';
-        msg.textContent = e.text.length > 90 ? e.text.slice(0, 90) + '…' : e.text;
-        item.append(msg);
-      }
-      item.append(linkHtml(e));
-      return item;
-    }));
-  }
-
   function render() {
-    renderPanel();
     placeChips();
   }
 
@@ -200,7 +136,7 @@
   let queued = false;
   new MutationObserver((records) => {
     if (queued || !on || !entries.length) return;
-    const ours = (n) => n.nodeName === 'BK-IG-LINKS-CHIP' || n.nodeName === 'BK-IG-LINKS-PANEL';
+    const ours = (n) => n.nodeName === 'BK-IG-LINKS-CHIP';
     if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every(ours))) return;
     queued = true;
     setTimeout(() => { queued = false; render(); }, 400);

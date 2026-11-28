@@ -11,7 +11,7 @@
     <button type="button" role="tab" data-tab="color">Color</button>
     <button type="button" role="tab" data-tab="cors">CORS</button>
     <button type="button" role="tab" data-tab="block">Focus</button>
-    <button type="button" role="tab" data-tab="reels" hidden>Reels</button>
+    <button type="button" role="tab" data-tab="reels" hidden>Insta</button>
   </nav>
 
   <section id="tab-yt" class="panel" role="tabpanel" hidden>
@@ -107,6 +107,14 @@
   </section>
 
   <section id="tab-reels" class="panel" role="tabpanel" hidden>
+    <h2 class="hide-head">Hide on Instagram</h2>
+    <div class="hide-pills" role="group" aria-label="Hide on Instagram">
+      <label class="pill" title="The posts feed on the home page"><input type="checkbox" id="ig-hide-home"><span>Home feed</span></label>
+      <label class="pill" title="The Reels link in the side bar. Reels from saved posts and DMs still open."><input type="checkbox" id="ig-hide-reels"><span>Reels tab</span></label>
+      <label class="pill" title="The stories bar at the top of the home page"><input type="checkbox" id="ig-hide-stories"><span>Stories</span></label>
+      <label class="pill" title="The suggested posts grid on the Explore page. Search still works."><input type="checkbox" id="ig-hide-explore"><span>Explore</span></label>
+    </div>
+
     <div class="cors-origin">Instagram saved posts</div>
     <div class="pick-row">
       <button type="button" class="pick-btn" id="reels-start">Download all saved reels</button>
@@ -115,7 +123,7 @@
     <p class="speed-status" id="reels-status"></p>
     <div class="reels-counts" id="reels-counts" hidden></div>
 
-    <h2>Options</h2>
+    <h2>Download options</h2>
     <label class="row">
       <span>Include photos too</span>
       <input type="checkbox" id="reels-photos">
@@ -123,6 +131,11 @@
     <label class="row">
       <span>Skip files already downloaded</span>
       <input type="checkbox" id="reels-skip">
+    </label>
+    <h2>On Instagram</h2>
+    <label class="row">
+      <span>Search shows posts and reels</span>
+      <input type="checkbox" id="ig-search-posts">
     </label>
     <label class="row">
       <span>Download button on Instagram videos</span>
@@ -135,6 +148,10 @@
     <label class="row">
       <span>Show hidden links in Instagram DMs</span>
       <input type="checkbox" id="ig-links">
+    </label>
+    <label class="row">
+      <span>Block button in Instagram follower lists</span>
+      <input type="checkbox" id="ig-block">
     </label>
 
     <h2 class="row-head">History <button type="button" class="link-btn" id="reels-forget">Forget</button></h2>

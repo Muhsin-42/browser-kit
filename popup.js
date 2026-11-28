@@ -53,7 +53,7 @@ document.getElementById('all-off').addEventListener('click', () => setAll(false)
 
 const TAB_KEY = 'ytqh-popup-tab';
 
-// Site-specific tabs: YT only shows on YouTube / YouTube Music, Reels only on
+// Site-specific tabs: YT only shows on YouTube / YouTube Music, Insta only on
 // Instagram. Both start hidden in popup.html so they don't flash elsewhere.
 const SITE_TABS = {
   yt: /^(www\.|m\.|music\.)?youtube(-nocookie)?\.com$/,
@@ -545,17 +545,14 @@ document.getElementById('reels-forget').addEventListener('click', () => {
   chrome.storage.local.remove('reels-done');
 });
 
-for (const key of ['reels-photos', 'reels-skip', 'reels-button', 'ig-seek', 'ig-links']) {
+const IG_KEYS = { 'reels-photos': false, 'reels-skip': true, 'reels-button': true, 'ig-seek': true, 'ig-links': true, 'ig-block': true, 'ig-hide-home': false, 'ig-hide-reels': false, 'ig-hide-stories': false, 'ig-hide-explore': false, 'ig-search-posts': true };
+for (const key of Object.keys(IG_KEYS)) {
   document.getElementById(key).addEventListener('change', (e) => {
     chrome.storage.sync.set({ [key]: e.target.checked });
   });
 }
-chrome.storage.sync.get({ 'reels-photos': false, 'reels-skip': true, 'reels-button': true, 'ig-seek': true, 'ig-links': true }, (s) => {
-  document.getElementById('reels-photos').checked = s['reels-photos'];
-  document.getElementById('reels-skip').checked = s['reels-skip'];
-  document.getElementById('reels-button').checked = s['reels-button'];
-  document.getElementById('ig-seek').checked = s['ig-seek'];
-  document.getElementById('ig-links').checked = s['ig-links'];
+chrome.storage.sync.get(IG_KEYS, (s) => {
+  for (const key of Object.keys(IG_KEYS)) document.getElementById(key).checked = s[key];
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
