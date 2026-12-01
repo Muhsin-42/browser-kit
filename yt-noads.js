@@ -29,6 +29,13 @@
       if (!on) return;
       delete o[key];
     }
+    // The "Ad blockers are not allowed" popup is sent alongside the ads, in
+    // auxiliaryUi.messageRenderers. Drop it so the player never shows it.
+    const msgs = o.auxiliaryUi?.messageRenderers;
+    if (msgs && typeof msgs === 'object' && 'enforcementMessageViewModel' in msgs) {
+      on ??= enabled();
+      if (on) delete msgs.enforcementMessageViewModel;
+    }
   }
 
   // The player response arrives bare, wrapped as { playerResponse }, or (on
@@ -63,4 +70,52 @@
   Response.prototype.json = function () {
     return json.apply(this, arguments).then(prune);
   };
+
+  // 3. Anti-adblock detection, the same switches uBlock Origin flips: the
+  // player records what it found in these properties, so pin them to the
+  // "no ad blocker" values. Defined on Object.prototype so any object the
+  // player writes them to reads back the pinned value.
+  if (!enabled()) return;
+  const pin = (name, value) => {
+    try {
+      Object.defineProperty(Object.prototype, name, {
+        configurable: true,
+        get: () => value,
+        set: () => {},
+      });
+    } catch {}
+  };
+  pin('adBlocksFound', 0);
+  pin('hasAllowedInstreamAd', true);
+
+  // 4. Fallback if the popup still appears (YouTube changes its data often):
+  // turn the popup type off in the page config, remove the dialog and its
+  // dimmed backdrop, and resume the video it paused.
+  // A live collection, so checking it on every DOM change costs almost nothing.
+  const found = document.getElementsByTagName('ytd-enforcement-message-view-model');
+  let configDone = false;
+  const resume = () => {
+    const video = document.querySelector('#movie_player video');
+    if (video?.paused) video.play().catch(() => {});
+  };
+  function dismiss() {
+    if (!configDone) {
+      try {
+        const popups = window.yt?.config_?.openPopupConfig?.supportedPopups;
+        if (popups) {
+          popups.adBlockMessageViewModel = false;
+          configDone = true;
+        }
+      } catch {}
+    }
+
+    if (!found.length) return;
+    for (const msg of [...found]) (msg.closest('tp-yt-paper-dialog') || msg).remove();
+    document.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach((b) => b.remove());
+    document.body?.style.removeProperty('overflow');
+    // The popup pauses the video, sometimes just after it opens.
+    resume();
+    setTimeout(resume, 500);
+  }
+  new MutationObserver(dismiss).observe(document, { childList: true, subtree: true });
 })();
